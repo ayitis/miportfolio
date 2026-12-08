@@ -1,3 +1,4 @@
+import { galleryPause } from '../portfolio-controls.js';
 const feed = document.querySelector('.social-feed');
 const strip = feed.querySelector('.social-strip');
 const section = feed.closest('.social-action');
@@ -5,9 +6,10 @@ const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
 const editing = window.parent !== window && new URLSearchParams(location.search).has('editor-preview');
 
 const visibleVideos = new Set();
+let postsPaused = () => false;
 function syncVideos() {
   for (const video of visibleVideos) {
-    if (allowMotion.matches && !document.hidden) video.play().catch(() => {});
+    if (allowMotion.matches && !document.hidden && (!feed.contains(video) || !postsPaused())) video.play().catch(() => {});
     else video.pause();
   }
 }
@@ -38,7 +40,7 @@ if (!editing) {
   let clones = [];
   function playback() {
     if (!motion) return;
-    if (viewportVisible && !document.hidden) motion.play();
+    if (viewportVisible && !document.hidden && !postsPaused()) motion.play();
     else motion.pause();
   }
 
@@ -87,6 +89,10 @@ if (!editing) {
     frame ??= requestAnimationFrame(build);
   }
 
+  postsPaused = galleryPause(feed.parentElement, feed, 'Instagram posts', () => {
+    playback();
+    syncVideos();
+  });
   const sizes = new ResizeObserver(schedule);
   sizes.observe(feed);
   sizes.observe(strip);
@@ -115,9 +121,10 @@ if (storiesFeed && !editing) {
   let storyVisible = false;
   let storyScheduled = false;
 
+  let storiesPaused = () => false;
   const storyPlayback = () => {
     if (!storyAnimation) return;
-    if (storyVisible && !document.hidden) {
+    if (storyVisible && !document.hidden && !storiesPaused()) {
       storyAnimation.play();
     } else storyAnimation.pause();
   };
@@ -156,6 +163,7 @@ if (storiesFeed && !editing) {
     requestAnimationFrame(rebuildStories);
   }
 
+  storiesPaused = galleryPause(storiesFeed.parentElement, storiesFeed, 'Instagram stories', storyPlayback);
   storyTrack = document.createElement('div');
   storyTrack.className = 'social-stories-track';
   storyStrip.replaceWith(storyTrack);

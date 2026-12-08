@@ -1,3 +1,4 @@
+import { galleryPause } from './portfolio-controls.js';
 import { verticalStage } from './home-gallery-layout.js';
 import { measureDisciplines } from './home-disciplines.js';
 
@@ -17,7 +18,7 @@ const narrow = matchMedia('(max-width: 700px)');
 const formedAt = verticalStage / 100;
 const exitAt = .76;
 const touchLayout = matchMedia('(max-width: 768px) and (pointer: coarse)');
-const formationDuration = 1080;
+const galleryPaused = galleryPause(hero, group, 'project gallery', undefined, '.project');
 const inEditor = window.parent !== window && new URLSearchParams(location.search).has('editor-preview');
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -165,9 +166,9 @@ function tick(progress, timestamp) {
     return;
   }
   // Once aligned, the vertical runway keeps moving automatically even on hover.
-  const paused = document.hidden || active.entries.some(({ card }) => card.matches(':focus-within'));
+  const paused = document.hidden || galleryPaused() || active.entries.some(({ card }) => card.matches(':focus-within'));
   if (lastTick !== null && !paused) {
-    distance += Math.min(timestamp - lastTick, 50) * (touchLayout.matches ? 40 : 52) / 1000;
+    distance += Math.min(timestamp - lastTick, 50) * (touchLayout.matches ? 27 : 34) / 1000;
   }
   lastTick = timestamp;
   schedule();
@@ -258,12 +259,13 @@ function guidedProgress(progress, timestamp) {
   }
   if (!formationStart) return progress;
 
-  const time = clamp((timestamp - formationStart.time) / formationDuration, 0, 1);
+  const time = clamp((timestamp - formationStart.time) / (touchLayout.matches ? 1500 : 1250), 0, 1);
   // Natural scrolling can exit the scene at any time, even during formation.
   const target = Math.max(formedAt, progress);
+  const visual = mix(formationStart.visual, target, smooth(time));
   if (time < 1) schedule();
   else if (progress >= formedAt) formationStart = null;
-  return mix(formationStart.visual, target, smooth(time));
+  return visual;
 }
 
 function update(timestamp) {

@@ -1,0 +1,59 @@
+.portfolio-quick-nav {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 6px;
+  max-width: calc(100vw - 24px);
+  padding: 3px 6px;
+  border: 1px solid #fff3;
+  border-radius: 6px;
+  background: #171717;
+  color: #fff;
+  isolation: isolate;
+}
+.portfolio-quick-nav[hidden] { display: none; }
+.portfolio-quick-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 8px;
+  color: inherit;
+  font: 700 10px/1.2 Arial, sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.portfolio-quick-nav a:focus-visible, .portfolio-pause:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.portfolio-quick-nav a:hover { text-decoration: underline; }
+.portfolio-pause-host { position: relative; }
+.portfolio-pause {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 25;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #fff6;
+  border-radius: 5px;
+  background: #171717;
+  color: #fff;
+  font: 700 11px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.hero.portfolio-pause-host > .portfolio-pause { bottom: 60px; right: 4vw; }
+[data-gallery-paused] .track, [data-gallery-paused] .marquee-track { animation-play-state: paused !important; }
+@media (max-width: 700px) {
+  .portfolio-quick-nav a, .portfolio-pause { min-height: 44px; }
+  .portfolio-quick-nav a { padding-inline: 10px; }
+  .project-home-return { column-gap: 22px; row-gap: 12px; }
+  .project-home-return a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 10px; }
+  .links a:first-child, .nav-links a:first-child { margin-inline-end: 6px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .portfolio-pause { display: none; } }
+.home-scrubbing > nav { z-index: 24; }
+@media (max-width: 700px) {
+  .hero nav .menu a { display: inline-flex; align-items: center; min-height: 44px; }
+}
